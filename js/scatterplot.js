@@ -2,6 +2,9 @@
 
 // Initialize a scatterplot. Modeled after Mike Bostock's
 // Reusable Chart framework https://bost.ocks.org/mike/chart/
+// Draws one circle per datum with a 2D d3.brush; brushed points are sent
+// out through the dispatcher, and updateSelection() highlights points
+// selected in the other views.
 function scatterplot() {
 
   // Based on Mike Bostock's margin convention

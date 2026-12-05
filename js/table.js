@@ -1,14 +1,17 @@
 /* global D3 */
 
+// Initialize an HTML table of the data. Modeled after Mike Bostock's
+// Reusable Chart framework https://bost.ocks.org/mike/chart/
+// Rows can be brushed with a click-and-drag; the selection is sent out
+// through the dispatcher, and updateSelection() highlights rows that were
+// selected in the other charts (linking).
 function table() {
 
-  // Based on Mike Bostock's margin convention
-  // https://bl.ocks.org/mbostock/3019563
   let ourBrush = null,
     selectableElements = d3.select(null),
     dispatcher;
 
-  // Create the chart by adding an svg to the div with the id 
+  // Create the table inside the div with the id
   // specified by the selector using the given data
   function chart(selector, data) {
     let table = d3.select(selector)
@@ -19,21 +22,11 @@ function table() {
     //  and store them as the headers of the table.
     let tableHeaders = Object.keys(data[0]);
 
-    // You should append these headers to the <table> element as <th> objects inside
-    // a <th>
-    // See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/table
-
-    // YOUR CODE HERE
+    // --- Header row: one <th> per column ---
     let tr = table.append('thead').append('tr')
     tr.selectAll('th').data(tableHeaders).enter().append('th').text((d) => d)
 
-    // Then, you add a row for each row of the data.  Within each row, you
-    // add a cell for each piece of data in the row.
-    // HINTS: For each piece of data, you should add a table row.
-    // Then, for each table row, you add a table cell.  You can do this with
-    // two different calls to enter() and data(), or with two different loops.
-
-    // YOUR CODE HERE
+    // --- Body: one <tr> per datum (year) ---
     let rows = table.append('tbody')
       .selectAll('tr')
       .data(data)
@@ -49,19 +42,10 @@ function table() {
 
     selectableElements = rows;
 
-
-    // Then, add code to allow for brushing.  Note, this is handled differently
-    // than the line chart and scatter plot because we are not using an SVG.
-    // Look at the readme of the assignment for hints.
-    // Note: you'll also have to implement linking in the updateSelection function
-    // at the bottom of this function.
-    // Remember that you have to dispatch that an object was highlighted.  Look
-    // in linechart.js and scatterplot.js to see how to interact with the dispatcher.
-
-    // HINT for brushing on the table: keep track of whether the mouse is down or up, 
-    // and when the mouse is down, keep track of any rows that have been mouseover'd
-
-    // YOUR CODE HERE
+    // --- Brushing ---
+    // d3.brush only works on SVG, so we rebuild it from mouse events:
+    // mousedown starts a selection, dragging over rows extends it to a
+    // contiguous range, and mouseup anywhere ends it.
     let isBrushing = false, // true while the mouse button is held down
       startIndex = -1;      // index of the row where the brush started
 

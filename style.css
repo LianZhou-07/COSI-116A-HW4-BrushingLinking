@@ -1,3 +1,6 @@
+/* Page layout, chart marks, table, and selection/hover styles shared
+   by all three linked views. */
+
 /* General formatting */
 body {
 	padding: 0 10px;

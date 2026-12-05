@@ -1,3 +1,7 @@
+// Main entry point: loads the data, builds the line chart, scatterplot,
+// and table, and wires them together so a selection made in any one view
+// is highlighted in the other two (three-way brushing and linking).
+
 // Immediately Invoked Function Expression to limit access to our 
 // variables and prevent race conditions
 ((() => {
@@ -42,15 +46,19 @@
       ("#table", data);
 
 
-    // When the line chart selection is updated via brushing, 
-    // tell the scatterplot to update it's selection (linking)
+    // --- Linking ---
+    // Each view only announces its own selection on its dispatcher;
+    // the listeners below forward it to the other two views.
+
+    // When the line chart selection is updated via brushing,
+    // tell the scatterplot and table to update their selection
     lcYearPoverty.selectionDispatcher().on(dispatchString, function(selectedData) {
       spUnemployMurder.updateSelection(selectedData);
       tableData.updateSelection(selectedData);
     });
 
-    // When the scatterplot selection is updated via brushing, 
-    // tell the line chart to update it's selection (linking)
+    // When the scatterplot selection is updated via brushing,
+    // tell the line chart and table to update their selection
     spUnemployMurder.selectionDispatcher().on(dispatchString, function(selectedData) {
       lcYearPoverty.updateSelection(selectedData);
       tableData.updateSelection(selectedData);
